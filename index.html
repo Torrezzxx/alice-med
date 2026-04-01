@@ -1,0 +1,2025 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alice MED — Planner de Estudos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --primary: #2E5A9E;
+  --primary-light: #EBF0FA;
+  --primary-mid: #5B8CD6;
+  --primary-dark: #1E3D6E;
+  --bg: #F7F9FD;
+  --bg-card: #FFFFFF;
+  --success: #C8E6C9;
+  --success-dark: #2E7D32;
+  --card: #F5F5F5;
+  --text: #1A1A2E;
+  --text-muted: #6B7280;
+  --border: #E4E9F2;
+  --nav-height: 66px;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow-sm: 0 1px 4px rgba(46,90,158,0.08);
+  --shadow-md: 0 4px 18px rgba(46,90,158,0.13);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:10px;}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: calc(var(--nav-height) + 12px);
+}
+
+/* ─── HEADER (mobile) ─── */
+.app-header {
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 18px;
+  position: sticky; top:0; z-index:100;
+  box-shadow: var(--shadow-sm);
+  display: flex; align-items:center; justify-content:space-between;
+}
+.hdr-title { font-family:'Fraunces',serif; font-size:1.3rem; color:var(--primary); font-weight:700; line-height:1; }
+.hdr-sub { font-size:0.72rem; color:var(--text-muted); margin-top:2px; }
+.hdr-badge {
+  background: var(--primary-light); color:var(--primary);
+  font-size:0.68rem; font-weight:800; padding:4px 10px;
+  border-radius:20px; letter-spacing:.6px;
+}
+
+/* ─── BOTTOM NAV ─── */
+.bottom-nav {
+  position:fixed; bottom:0; left:0; right:0;
+  height:var(--nav-height);
+  background:var(--bg-card);
+  border-top:1px solid var(--border);
+  display:flex; z-index:200;
+  box-shadow:0 -4px 20px rgba(46,90,158,0.09);
+}
+.nav-btn {
+  flex:1; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:3px;
+  cursor:pointer; color:var(--text-muted);
+  font-size:.6rem; font-weight:700; letter-spacing:.3px;
+  text-transform:uppercase; border:none; background:none; padding:8px 2px;
+  transition:color .2s; position:relative;
+}
+.nav-btn svg{width:20px;height:20px;transition:transform .2s;}
+.nav-btn.active{color:var(--primary);}
+.nav-btn.active svg{transform:translateY(-2px);}
+.nav-pip{
+  position:absolute; bottom:6px;
+  width:4px;height:4px;border-radius:50%;
+  background:var(--primary);opacity:0;transition:opacity .2s;
+}
+.nav-btn.active .nav-pip{opacity:1;}
+
+/* ─── TAB CONTENT ─── */
+.tab{display:none;animation:fadeUp .3s ease;}
+.tab.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.page{max-width:1100px;margin:0 auto;padding:24px 22px;}
+
+/* ─── CARD ─── */
+.card{
+  background:var(--bg-card);border-radius:var(--radius);
+  padding:28px 30px;box-shadow:var(--shadow-sm);
+  border:1px solid var(--border);margin-bottom:18px;
+}
+.card-hdr{
+  font-size:.78rem;font-weight:800;letter-spacing:.9px;
+  text-transform:uppercase;color:var(--text-muted);
+  margin-bottom:18px;display:flex;align-items:center;gap:8px;
+}
+.card-hdr svg{width:15px;height:15px;flex-shrink:0;}
+
+/* ─── HERO BANNER (Hoje) ─── */
+.hero-banner{
+  background:linear-gradient(135deg,#2E5A9E 0%,#1E3D6E 60%,#3a6bc7 100%);
+  border-radius:16px;padding:40px 36px;margin-bottom:22px;
+  position:relative;overflow:hidden;min-height:160px;
+  display:flex;flex-direction:column;justify-content:flex-end;
+}
+.hero-banner::before{
+  content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 300'%3E%3Cellipse cx='700' cy='80' rx='320' ry='200' fill='rgba(255,255,255,0.05)'/%3E%3Cellipse cx='600' cy='220' rx='250' ry='140' fill='rgba(255,255,255,0.04)'/%3E%3C/svg%3E") no-repeat center/cover;
+}
+.hero-name{
+  font-family:'Fraunces',serif;font-size:2.8rem;font-weight:700;
+  color:#fff;position:relative;z-index:1;line-height:1.05;
+  text-shadow:0 2px 12px rgba(0,0,0,.18);
+}
+.hero-sub{
+  font-size:1rem;color:rgba(255,255,255,.82);
+  position:relative;z-index:1;margin-top:6px;font-weight:500;
+}
+
+/* ─── HOJE two-col layout ─── */
+.hoje-two-col{
+  display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;
+}
+@media(max-width:680px){.hoje-two-col{grid-template-columns:1fr;}}
+
+/* ─── TIMER ─── */
+.timer-wrap{text-align:center;padding:28px 20px 14px;}
+.timer-label{font-size:.75rem;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:var(--text-muted);}
+.timer-display{
+  font-family:'Fraunces',serif;font-size:5.5rem;font-weight:700;
+  color:var(--primary);letter-spacing:-3px;line-height:1;
+  margin:10px 0 6px;transition:color .3s;
+}
+.timer-display.mode-bonus{color:#C84B00;}
+.timer-chips{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  margin:12px 0 16px;flex-wrap:wrap;
+}
+.chip{
+  display:flex;align-items:center;gap:6px;
+  background:var(--card);padding:7px 14px;
+  border-radius:20px;font-size:.8rem;font-weight:700;
+  border:1px solid var(--border);
+}
+.chip.bonus-chip{color:#C84B00;border-color:#FFCCAB;background:#FFF3EC;}
+.prog-track{background:var(--card);border-radius:10px;height:10px;overflow:hidden;margin-bottom:20px;}
+.prog-fill{
+  height:100%;border-radius:10px;
+  background:linear-gradient(90deg,var(--primary),var(--primary-mid));
+  transition:width 1s linear;
+}
+.prog-fill.bonus-mode{background:linear-gradient(90deg,#C84B00,#F5862C);}
+.timer-btns{display:flex;gap:10px;justify-content:center;}
+.btn{
+  padding:13px 24px;border-radius:var(--radius-sm);
+  font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;
+  font-size:.88rem;cursor:pointer;border:none;
+  transition:all .2s;display:flex;align-items:center;gap:7px;
+}
+.btn svg{width:15px;height:15px;}
+.btn-blue{background:var(--primary);color:#fff;box-shadow:0 4px 14px rgba(46,90,158,.3);}
+.btn-blue:hover{background:var(--primary-dark);transform:translateY(-1px);}
+.btn-ghost{background:var(--card);color:var(--text);border:1px solid var(--border);}
+.btn-ghost:hover{background:var(--border);}
+.btn-red{background:#FEE2E2;color:#DC2626;}
+.btn-red:hover{background:#FECACA;}
+
+/* ─── TODAY SCHEDULE ─── */
+.sched-list{display:flex;flex-direction:column;gap:8px;}
+.sched-row{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 16px;background:var(--bg);
+  border-radius:var(--radius-sm);border:1px solid var(--border);
+  transition:border-color .15s;
+}
+.sched-row:hover{border-color:var(--primary);background:var(--primary-light);}
+.sched-row.is-break{opacity:.6;background:#F9FAFB;}
+.sched-time{font-size:.75rem;font-weight:800;color:var(--text-muted);min-width:100px;white-space:nowrap;}
+.sched-info{flex:1;min-width:0;}
+.sched-teacher{font-weight:700;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sched-subj{
+  font-size:.7rem;font-weight:800;padding:3px 9px;
+  border-radius:5px;white-space:nowrap;margin-left:auto;flex-shrink:0;
+}
+/* subject colors */
+.s-bio{background:#E8F5E9;color:#1B5E20;}
+.s-qui{background:#FFFDE7;color:#E65100;}
+.s-fis{background:#E3F2FD;color:#0D47A1;}
+.s-mat{background:#F3E5F5;color:#4A148C;}
+.s-geo{background:#E0F2F1;color:#004D40;}
+.s-his{background:#FFF3E0;color:#BF360C;}
+.s-lit,.s-red,.s-tex,.s-ling,.s-atua{background:#FCE4EC;color:#880E4F;}
+.s-ing{background:#E1F5FE;color:#01579B;}
+.s-soc{background:#F1F8E9;color:#33691E;}
+.s-fil{background:#EDE7F6;color:#311B92;}
+.s-art{background:#FAFAFA;color:#424242;border:1px solid #E0E0E0;}
+.s-cti{background:var(--primary-light);color:var(--primary);}
+.s-aol{background:#E0F7FA;color:#006064;}
+.s-rev{background:#FFF8E1;color:#F57F17;}
+.s-ap{background:#E8EAF6;color:#283593;}
+
+/* ─── CHECKLIST ─── */
+.checklist{display:flex;flex-direction:column;gap:7px;}
+.ck-item{
+  display:flex;align-items:center;gap:13px;
+  padding:14px 16px;background:var(--bg);
+  border-radius:var(--radius-sm);border:1px solid var(--border);
+  cursor:pointer;transition:all .2s;
+}
+.ck-item.done{background:var(--success);border-color:#A5D6A7;}
+.ck-item.done .ck-txt{text-decoration:line-through;color:var(--text-muted);}
+.ck-box{
+  width:22px;height:22px;border-radius:6px;
+  border:2px solid var(--border);display:flex;
+  align-items:center;justify-content:center;
+  flex-shrink:0;transition:all .2s;background:#fff;
+}
+.ck-item.done .ck-box{background:var(--success-dark);border-color:var(--success-dark);}
+.ck-box svg{width:12px;height:12px;stroke:#fff;display:none;}
+.ck-item.done .ck-box svg{display:block;}
+.ck-txt{flex:1;font-size:.9rem;font-weight:500;}
+.ck-del{
+  width:28px;height:28px;border-radius:6px;background:transparent;
+  border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:var(--text-muted);opacity:0;transition:all .15s;
+}
+.ck-item:hover .ck-del{opacity:1;}
+.ck-del:hover{background:#FEE2E2;color:#DC2626;}
+.ck-del svg{width:14px;height:14px;}
+.add-row{display:flex;gap:10px;margin-top:14px;}
+.task-inp{
+  flex:1;padding:12px 16px;border:1px solid var(--border);
+  border-radius:var(--radius-sm);font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:.9rem;background:var(--bg);outline:none;transition:border .2s;
+}
+.task-inp:focus{border-color:var(--primary);}
+.btn-add{
+  padding:12px 18px;background:var(--primary);color:#fff;
+  border:none;border-radius:var(--radius-sm);cursor:pointer;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:800;font-size:.82rem;
+  display:flex;align-items:center;gap:6px;transition:all .2s;
+}
+.btn-add:hover{background:var(--primary-dark);}
+.btn-add svg{width:15px;height:15px;}
+
+/* ─── CALENDAR (BIG) ─── */
+.cal-page{
+  max-width:900px;margin:0 auto;padding:20px 16px;
+}
+.cal-page-hdr{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  margin-bottom:24px;gap:12px;flex-wrap:wrap;
+}
+.cal-page-title{
+  font-family:'Fraunces',serif;font-size:2rem;font-weight:700;
+  color:var(--text);line-height:1.1;
+}
+.cal-page-sub{font-size:.82rem;color:var(--text-muted);margin-top:4px;}
+.cal-today-btn{
+  display:flex;align-items:center;gap:6px;
+  padding:9px 16px;border-radius:var(--radius-sm);
+  border:1.5px solid var(--primary);background:var(--primary-light);
+  color:var(--primary);cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:800;font-size:.78rem;transition:all .2s;white-space:nowrap;
+}
+.cal-today-btn:hover{background:var(--primary);color:#fff;}
+
+.cal-big-card{
+  background:var(--bg-card);border-radius:16px;
+  padding:24px;box-shadow:var(--shadow-md);
+  border:1px solid var(--border);margin-bottom:16px;
+}
+
+/* Nav row */
+.cal-big-nav{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:20px;
+}
+.cal-big-arrow{
+  width:46px;height:46px;border-radius:12px;
+  border:1.5px solid var(--border);background:var(--bg-card);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all .2s;box-shadow:var(--shadow-sm);flex-shrink:0;
+}
+.cal-big-arrow:hover{background:var(--primary);border-color:var(--primary);}
+.cal-big-arrow:hover svg{stroke:#fff;}
+.cal-big-arrow:active{transform:scale(.92);}
+.cal-big-arrow svg{stroke:var(--primary);transition:stroke .2s;}
+
+.cal-big-title{
+  font-family:'Fraunces',serif;font-size:1.7rem;font-weight:700;
+  color:var(--text);cursor:pointer;
+  display:flex;align-items:center;gap:10px;justify-content:center;
+  user-select:none;padding:6px 16px;border-radius:10px;
+  transition:background .15s;
+}
+.cal-big-title:hover{background:var(--primary-light);}
+
+/* Day headers */
+.cal-big-grid{
+  display:grid;grid-template-columns:repeat(7,1fr);
+  gap:6px;transition:opacity .15s ease;
+}
+.cal-big-dh{
+  text-align:center;font-size:.72rem;font-weight:800;
+  color:var(--text-muted);text-transform:uppercase;
+  letter-spacing:.5px;padding:6px 0 10px;
+  border-bottom:2px solid var(--border);
+}
+
+/* Day cells */
+.cal-big-day{
+  min-height:80px;padding:8px 6px 6px;
+  border-radius:10px;border:1.5px solid transparent;
+  cursor:pointer;transition:all .18s;
+  display:flex;flex-direction:column;
+  background:var(--bg);
+}
+@media(max-width:500px){.cal-big-day{min-height:54px;padding:5px 3px 4px;}}
+.cal-big-day:not(.empty):hover{
+  background:var(--primary-light);border-color:var(--primary);
+  transform:translateY(-1px);box-shadow:0 4px 12px rgba(46,90,158,.12);
+}
+.cal-big-day.empty{opacity:0;pointer-events:none;background:transparent;}
+.cal-big-day.cal-today{
+  background:var(--primary);border-color:var(--primary);
+  box-shadow:0 4px 14px rgba(46,90,158,.3);
+}
+.cal-big-day.cal-today .cal-big-dn{color:#fff;font-weight:900;}
+.cal-big-day.cal-today .cal-big-evdot{filter:brightness(1.3);}
+
+.cal-big-dn{
+  font-size:1rem;font-weight:700;margin-bottom:5px;
+  text-align:center;line-height:1;
+}
+@media(max-width:500px){.cal-big-dn{font-size:.82rem;}}
+.cal-big-dots{display:flex;flex-direction:column;gap:2px;flex:1;}
+.cal-big-evdot{
+  font-size:.52rem;font-weight:900;padding:1px 4px;
+  border-radius:4px;text-align:center;
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  line-height:1.5;letter-spacing:.2px;
+}
+@media(max-width:420px){.cal-big-evdot{display:none;}.cal-big-day.cal-today .cal-big-dn{font-size:.75rem;}}
+
+/* events panel */
+.cal-legend{display:flex;flex-wrap:wrap;gap:10px;}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:.72rem;font-weight:700;}
+.leg-dot{width:12px;height:12px;border-radius:4px;}
+.events-box{
+  padding:16px 18px;background:var(--bg-card);
+  border-radius:var(--radius);border:1px solid var(--border);
+  box-shadow:var(--shadow-sm);
+}
+.events-box h4{font-size:.78rem;font-weight:800;color:var(--text-muted);margin-bottom:12px;}
+.ev-row{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 0;border-bottom:1px solid var(--border);
+}
+.ev-row:last-child{border-bottom:none;}
+.ev-badge{
+  font-size:.62rem;font-weight:900;padding:4px 9px;
+  border-radius:6px;white-space:nowrap;letter-spacing:.3px;
+  flex-shrink:0;
+}
+.ev-title{font-size:.84rem;font-weight:600;}
+.b-simulado{background:#FFF3E0;color:#BF360C;border:1px solid #FFCC80;}
+.b-recesso{background:#E8F5E9;color:#1B5E20;border:1px solid #A5D6A7;}
+.b-feriado{background:#FCE4EC;color:#880E4F;border:1px solid #F48FB1;}
+.b-inicio{background:#E3F2FD;color:#0D47A1;border:1px solid #90CAF9;}
+.b-plantao{background:#F3E5F5;color:#4A148C;border:1px solid #CE93D8;}
+.b-custom{background:var(--primary-light);color:var(--primary);border:1px solid #A8BFE6;}
+.ev-title{font-size:.8rem;font-weight:600;}
+
+/* ─── DEADLINES ─── */
+.filter-row{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;}
+.fbtn{
+  padding:7px 16px;border-radius:20px;border:1px solid var(--border);
+  background:var(--bg-card);font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:.78rem;font-weight:800;cursor:pointer;
+  transition:all .15s;color:var(--text-muted);
+}
+.fbtn.active,.fbtn:hover{background:var(--primary);color:#fff;border-color:var(--primary);}
+.dl-grid{display:grid;grid-template-columns:1fr;gap:13px;}
+@media(min-width:600px){.dl-grid{grid-template-columns:1fr 1fr;}}
+@media(min-width:900px){.dl-grid{grid-template-columns:1fr 1fr 1fr;}}
+.dl-card{
+  background:var(--bg-card);border-radius:var(--radius);
+  padding:18px 20px;border:1px solid var(--border);
+  box-shadow:var(--shadow-sm);transition:all .2s;
+}
+.dl-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px);}
+.dl-card.urg{border-left:4px solid #EF4444;}
+.dl-card.soon{border-left:4px solid #F59E0B;}
+.dl-card.upcoming{border-left:4px solid var(--primary);}
+.dl-card.past{border-left:4px solid #9CA3AF;opacity:.6;}
+.dl-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;}
+.dl-name{font-weight:700;font-size:.92rem;line-height:1.3;padding-right:10px;}
+.dl-counter{text-align:right;flex-shrink:0;}
+.dl-num{font-family:'Fraunces',serif;font-size:1.8rem;font-weight:700;line-height:1;}
+.dl-num.urg{color:#EF4444;}
+.dl-num.soon{color:#F59E0B;}
+.dl-num.upcoming{color:var(--primary);}
+.dl-num.past{color:#9CA3AF;}
+.dl-unit{font-size:.62rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;}
+.dl-date{font-size:.76rem;color:var(--text-muted);font-weight:600;margin-bottom:10px;}
+.dl-badge{margin-top:2px;}
+
+/* ─── TABLES (PLANOS) ─── */
+.tbl-wrap{overflow-x:auto;border-radius:var(--radius-sm);border:1px solid var(--border);}
+table.t{width:100%;border-collapse:collapse;font-size:.78rem;min-width:640px;}
+.t th{
+  background:var(--primary);color:#fff;
+  padding:12px 14px;font-weight:800;
+  text-align:center;font-size:.72rem;letter-spacing:.3px;
+}
+.t td{
+  padding:10px 12px;border-bottom:1px solid var(--border);
+  text-align:center;vertical-align:middle;line-height:1.4;
+}
+.t tr:last-child td{border-bottom:none;}
+.t tr:hover td{background:var(--primary-light);}
+.t tr.bk td{background:#F9FAFB;color:var(--text-muted);font-size:.68rem;font-weight:800;letter-spacing:.5px;}
+.t td:first-child{font-weight:800;color:var(--primary);white-space:nowrap;text-align:left;padding-left:14px;}
+.tcell{display:inline-block;padding:3px 7px;border-radius:5px;font-size:.72rem;font-weight:700;white-space:normal;}
+
+/* ─── DB SUMMARY ─── */
+.db-stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+@media(min-width:500px){.db-stats-grid{grid-template-columns:repeat(4,1fr);}}
+.db-stat{
+  background:var(--bg);border-radius:var(--radius-sm);
+  border:1px solid var(--border);padding:14px 12px;text-align:center;
+}
+.db-n{display:block;font-family:'Fraunces',serif;font-size:1.5rem;font-weight:700;color:var(--primary);line-height:1;}
+.db-l{display:block;font-size:.65rem;font-weight:800;color:var(--text-muted);margin-top:4px;text-transform:uppercase;letter-spacing:.3px;}
+
+/* ─── PROGRESS ─── */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+.stat-card{
+  background:var(--bg-card);border-radius:var(--radius);
+  padding:14px 10px;border:1px solid var(--border);text-align:center;
+}
+.stat-n{font-family:'Fraunces',serif;font-size:1.7rem;font-weight:700;color:var(--primary);line-height:1;}
+.stat-l{font-size:.62rem;color:var(--text-muted);font-weight:800;margin-top:2px;text-transform:uppercase;letter-spacing:.3px;}
+.charts-grid{display:grid;grid-template-columns:1fr;gap:14px;}
+@media(min-width:500px){.charts-grid{grid-template-columns:1fr 1fr;}.chart-full{grid-column:1/-1;}}
+.chart-card{
+  background:var(--bg-card);border-radius:var(--radius);
+  padding:18px;border:1px solid var(--border);box-shadow:var(--shadow-sm);
+}
+.chart-ttl{font-size:.67rem;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:14px;}
+.chart-h{position:relative;height:190px;}
+.chart-h.tall{height:220px;}
+.goals-cnt{text-align:center;padding:16px 0;}
+.g-num{font-family:'Fraunces',serif;font-size:3.5rem;font-weight:700;color:var(--primary);line-height:1;}
+.g-lbl{font-size:.75rem;color:var(--text-muted);margin-top:8px;font-weight:600;}
+.g-sub{font-size:.67rem;color:var(--text-muted);}
+
+/* ─── EMPTY STATE ─── */
+.empty{text-align:center;padding:28px 16px;color:var(--text-muted);}
+.empty svg{width:36px;height:36px;margin:0 auto 10px;display:block;opacity:.35;}
+.empty p{font-size:.82rem;}
+
+/* ─── PRAZOS HEADER ─── */
+.pz-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px;gap:12px;flex-wrap:wrap;
+}
+.pz-title{font-family:'Fraunces',serif;font-size:1.5rem;font-weight:700;color:var(--text);line-height:1.1;}
+.pz-sub{font-size:.75rem;color:var(--text-muted);margin-top:3px;}
+.btn-add-pz{
+  display:flex;align-items:center;gap:7px;
+  padding:10px 18px;border-radius:var(--radius-sm);
+  background:var(--primary);color:#fff;
+  border:none;cursor:pointer;
+  font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:.78rem;
+  box-shadow:0 4px 14px rgba(46,90,158,.3);
+  transition:all .2s;white-space:nowrap;
+}
+.btn-add-pz:hover{background:var(--primary-dark);transform:translateY(-1px);}
+
+/* ─── DEADLINE MARK DONE ─── */
+.dl-mark-row{
+  display:flex;align-items:center;gap:9px;
+  margin-top:11px;padding-top:11px;
+  border-top:1px solid var(--border);
+}
+.dl-mark-btn{
+  display:flex;align-items:center;gap:7px;
+  padding:6px 12px;border-radius:7px;
+  border:1.5px solid var(--border);
+  background:var(--bg);cursor:pointer;
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:.72rem;font-weight:800;
+  color:var(--text-muted);transition:all .2s;flex:1;justify-content:center;
+}
+.dl-mark-btn:hover{border-color:var(--success-dark);color:var(--success-dark);background:#F0FFF4;}
+.dl-mark-btn.marked{
+  border-color:var(--success-dark);background:#E8F5E9;color:var(--success-dark);
+}
+.dl-mark-btn svg{width:13px;height:13px;flex-shrink:0;}
+.dl-card.is-done{opacity:.6;}
+.dl-card.is-done .dl-name{text-decoration:line-through;color:var(--text-muted);}
+.dl-del-btn{
+  width:32px;height:32px;border-radius:7px;border:1px solid #FEE2E2;
+  background:#FFF5F5;color:#DC2626;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:all .15s;
+}
+.dl-del-btn:hover{background:#FEE2E2;}
+.dl-del-btn svg{width:13px;height:13px;}
+
+/* ─── MODAL ─── */
+.modal-backdrop{
+  display:none;position:fixed;inset:0;
+  background:rgba(26,26,46,.45);backdrop-filter:blur(3px);
+  z-index:500;align-items:center;justify-content:center;padding:16px;
+}
+.modal-backdrop.open{display:flex;}
+.modal-box{
+  background:var(--bg-card);border-radius:var(--radius);
+  width:100%;max-width:420px;
+  box-shadow:0 20px 60px rgba(46,90,158,.25);
+  animation:slideUp .25s ease;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.modal-hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 18px 14px;border-bottom:1px solid var(--border);
+}
+.modal-ttl{display:flex;align-items:center;gap:7px;font-weight:800;font-size:.95rem;color:var(--primary);}
+.modal-close{
+  width:30px;height:30px;border-radius:7px;border:1px solid var(--border);
+  background:var(--bg);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:var(--text-muted);transition:all .15s;
+}
+.modal-close:hover{background:#FEE2E2;color:#DC2626;border-color:#FCA5A5;}
+.modal-body{padding:16px 18px;}
+.modal-lbl{display:block;font-size:.72rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px;}
+.modal-inp{
+  width:100%;padding:10px 13px;border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:.85rem;background:var(--bg);outline:none;transition:border .2s;
+  color:var(--text);
+}
+.modal-inp:focus{border-color:var(--primary);}
+.modal-footer{
+  display:flex;gap:8px;justify-content:flex-end;
+  padding:14px 18px 18px;border-top:1px solid var(--border);
+}
+
+/* ─── SIMULADO CHECKLIST ─── */
+.sim-card{ grid-column: 1 / -1; } /* full width for simulado cards */
+.sim-ck-wrap{
+  margin-top:13px;padding:13px;
+  background:var(--bg);border-radius:var(--radius-sm);
+  border:1px solid var(--border);
+  transition:background .3s;
+}
+.sim-ck-wrap.all-done{
+  background:#F0FFF4;border-color:#A5D6A7;
+}
+.sim-ck-hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:8px;
+}
+.sim-ck-ttl{
+  display:flex;align-items:center;gap:5px;
+  font-size:.67rem;font-weight:800;color:var(--primary);
+  text-transform:uppercase;letter-spacing:.5px;
+}
+.sim-ck-pct{
+  font-size:.67rem;font-weight:900;color:var(--text-muted);
+}
+.sim-prog-track{
+  background:var(--border);border-radius:10px;height:5px;
+  overflow:hidden;margin-bottom:10px;
+}
+.sim-prog-fill{
+  height:100%;border-radius:10px;
+  background:linear-gradient(90deg,var(--primary),var(--primary-mid));
+  transition:width .35s ease;
+}
+.sim-tasks{
+  display:grid;grid-template-columns:1fr 1fr;gap:5px;
+}
+@media(max-width:400px){ .sim-tasks{grid-template-columns:1fr;} }
+.sim-task{
+  display:flex;align-items:center;gap:7px;
+  padding:7px 9px;border-radius:7px;
+  border:1px solid var(--border);
+  background:var(--bg-card);cursor:pointer;
+  transition:all .18s;
+}
+.sim-task:hover{ border-color:var(--primary);background:var(--primary-light); }
+.sim-task.sim-done{
+  background:var(--success);border-color:#A5D6A7;
+}
+.sim-task.sim-done .sim-task-lbl{
+  text-decoration:line-through;color:var(--text-muted);
+}
+.sim-box{
+  width:18px;height:18px;border-radius:5px;
+  border:2px solid var(--border);background:#fff;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:all .18s;
+}
+.sim-task.sim-done .sim-box{
+  background:var(--success-dark);border-color:var(--success-dark);
+}
+.sim-task-lbl{
+  font-size:.72rem;font-weight:600;line-height:1.2;
+}
+.sim-done-banner{
+  margin-top:9px;padding:6px 10px;
+  background:#D4EDDA;border-radius:7px;
+  font-size:.72rem;font-weight:800;color:var(--success-dark);
+  text-align:center;border:1px solid #A5D6A7;
+}
+</style>
+<style>
+/* ─── DESKTOP NAV ─── */
+@media(min-width:680px){
+  body{padding-bottom:16px;padding-top:calc(var(--nav-height)+16px);}
+  .bottom-nav{
+    bottom:auto;top:0;height:var(--nav-height);
+    border-top:none;border-bottom:1px solid var(--border);
+    box-shadow:var(--shadow-sm);
+  }
+  .app-header{display:none;}
+  .nav-btn{flex-direction:row;gap:6px;font-size:.68rem;}
+  .nav-btn svg{width:17px;height:17px;}
+  .nav-pip{width:100%;height:2px;border-radius:0;bottom:0;left:0;right:0;}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER (mobile) -->
+<header class="app-header">
+  <div>
+    <div class="hdr-title">Alice MED 🩺</div>
+    <div class="hdr-sub" id="hdrDate">Carregando...</div>
+  </div>
+  <div class="hdr-badge">MED 2026</div>
+</header>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="hoje" onclick="goTab('hoje')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    Hoje<div class="nav-pip"></div>
+  </button>
+  <button class="nav-btn" data-tab="calendario" onclick="goTab('calendario')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    Calendário<div class="nav-pip"></div>
+  </button>
+  <button class="nav-btn" data-tab="prazos" onclick="goTab('prazos')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    Prazos<div class="nav-pip"></div>
+  </button>
+  <button class="nav-btn" data-tab="planos" onclick="goTab('planos')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+    Planos<div class="nav-pip"></div>
+  </button>
+  <button class="nav-btn" data-tab="progresso" onclick="goTab('progresso')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    Progresso<div class="nav-pip"></div>
+  </button>
+</nav>
+
+<main>
+<!-- ══════════ TAB 1: HOJE ══════════ -->
+<div id="tab-hoje" class="tab active">
+  <div class="page">
+
+    <!-- Hero Banner -->
+    <div class="hero-banner">
+      <div class="hero-name">Olá, Alice! 👋</div>
+      <div class="hero-sub" id="heroDaySub">Carregando...</div>
+    </div>
+
+    <!-- Timer + Bônus side by side -->
+    <div class="hoje-two-col">
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-hdr">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Cronômetro de Estudos
+        </div>
+        <div class="timer-wrap">
+          <div class="timer-label" id="timerLbl">META DIÁRIA — 4 HORAS</div>
+          <div class="timer-display" id="timerDisp">2:30:00</div>
+          <div class="timer-chips">
+            <div class="chip" id="chipElapsed">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              Estudado: 0:00
+            </div>
+          </div>
+          <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+          <div class="timer-btns">
+            <button class="btn btn-blue" id="btnPlay" onclick="timerToggle()">
+              <svg id="playIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span id="playTxt">Iniciar</span>
+            </button>
+            <button class="btn btn-red" onclick="timerReset()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.25"/></svg>
+              Resetar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bonus card -->
+      <div class="card" style="margin-bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;">
+        <div class="card-hdr" style="margin-bottom:0;justify-content:center;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          Bônus Semanal
+        </div>
+        <div id="chipBonus" style="font-family:'Fraunces',serif;font-size:3rem;font-weight:700;color:#2E7D32;line-height:1;">0:00</div>
+        <div style="font-size:.82rem;color:var(--text-muted);">Tempo extra acumulado esta semana</div>
+        <div style="background:#E8F5E9;border:1px solid #A5D6A7;border-radius:var(--radius-sm);padding:10px 14px;font-size:.8rem;color:#2E7D32;font-weight:600;line-height:1.4;">
+          Continue assim! Cada minuto além da meta diária é adicionado ao seu bônus semanal.
+        </div>
+      </div>
+    </div>
+
+    <!-- Today Schedule -->
+    <div class="card">
+      <div class="card-hdr">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Cronograma do Dia — <span id="todayName" style="font-weight:900;color:var(--primary);margin-left:4px;"></span>
+      </div>
+      <div class="sched-list" id="schedList"></div>
+    </div>
+
+    <!-- Checklist -->
+    <div class="card">
+      <div class="card-hdr">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Checklist do Dia
+      </div>
+      <div class="checklist" id="ckList"></div>
+      <div class="add-row">
+        <input class="task-inp" id="taskInp" type="text" placeholder="Nova tarefa... (Enter para adicionar)" onkeydown="if(event.key==='Enter')addTask()">
+        <button class="btn-add" onclick="addTask()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Adicionar
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════ TAB 2: CALENDÁRIO ══════════ -->
+<div id="tab-calendario" class="tab">
+  <div class="cal-page">
+
+    <!-- Page header -->
+    <div class="cal-page-hdr">
+      <div>
+        <div class="cal-page-title">Calendário Acadêmico</div>
+        <div class="cal-page-sub">Acompanhe todos os simulados e recessos do ano letivo</div>
+      </div>
+      <button onclick="goToday()" class="cal-today-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Hoje
+      </button>
+    </div>
+
+    <!-- Calendar card -->
+    <div class="cal-big-card">
+
+      <!-- Month nav — always visible -->
+      <div class="cal-big-nav">
+        <button class="cal-big-arrow" onclick="calMove(-1)" title="Mês anterior">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+
+        <div style="position:relative;text-align:center;">
+          <div class="cal-big-title" id="calTitle" onclick="toggleMonthPicker()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" style="color:var(--primary);flex-shrink:0;"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span id="calTitleText">...</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" id="calChevron" style="transition:transform .2s;"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+
+          <!-- Month picker dropdown -->
+          <div id="monthPicker" style="display:none;position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--bg-card);border:1.5px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-md);z-index:300;padding:10px;min-width:240px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 8px 10px;border-bottom:1px solid var(--border);margin-bottom:8px;">
+              <button onclick="mpYearMove(-1)" style="background:var(--primary-light);color:var(--primary);border:none;border-radius:6px;width:30px;height:30px;cursor:pointer;font-weight:900;font-size:1rem;">&#8249;</button>
+              <span id="mpYear" style="font-family:'Fraunces',serif;font-weight:700;font-size:1.05rem;"></span>
+              <button onclick="mpYearMove(1)" style="background:var(--primary-light);color:var(--primary);border:none;border-radius:6px;width:30px;height:30px;cursor:pointer;font-weight:900;font-size:1rem;">&#8250;</button>
+            </div>
+            <div id="mpMonths" style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;"></div>
+          </div>
+        </div>
+
+        <button class="cal-big-arrow" onclick="calMove(1)" title="Próximo mês">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      <!-- Event count -->
+      <div style="text-align:center;margin-bottom:16px;">
+        <span id="calMonthEvCount" style="font-size:.75rem;color:var(--text-muted);font-weight:700;background:var(--card);padding:4px 14px;border-radius:20px;border:1px solid var(--border);"></span>
+      </div>
+
+      <!-- Day headers -->
+      <div class="cal-big-grid" id="calDowRow" style="margin-bottom:4px;">
+        <div class="cal-big-dh">Dom</div>
+        <div class="cal-big-dh">Seg</div>
+        <div class="cal-big-dh">Ter</div>
+        <div class="cal-big-dh">Qua</div>
+        <div class="cal-big-dh">Qui</div>
+        <div class="cal-big-dh">Sex</div>
+        <div class="cal-big-dh">Sáb</div>
+      </div>
+
+      <!-- Day grid -->
+      <div class="cal-big-grid" id="calGrid" style="transition:opacity .15s ease;"></div>
+
+      <!-- Legend -->
+      <div class="cal-legend" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);">
+        <div class="leg-item"><div class="leg-dot" style="background:#FFF3E0;border:1.5px solid #FF9800;"></div>Simulado</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#E8F5E9;border:1.5px solid #4CAF50;"></div>Recesso</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#FCE4EC;border:1.5px solid #E91E63;"></div>Feriado</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#E3F2FD;border:1.5px solid #2196F3;"></div>Início</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#F3E5F5;border:1.5px solid #9C27B0;"></div>Plantão</div>
+      </div>
+    </div>
+
+    <!-- Events panel -->
+    <div class="events-box" id="evBox" style="max-width:860px;margin:0 auto;">
+      <h4>Clique em um dia para ver os eventos 📅</h4>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════ TAB 3: PRAZOS ══════════ -->
+<div id="tab-prazos" class="tab">
+  <div class="page">
+
+    <!-- Page header -->
+    <div class="pz-header">
+      <div>
+        <div class="pz-title">Prazos e Simulados</div>
+        <div class="pz-sub">Mantenha o controle de todas as datas importantes</div>
+      </div>
+      <button class="btn-add-pz" onclick="openAddModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Adicionar Prazo
+      </button>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-row" id="filterRow">
+      <button class="fbtn active" onclick="filterDL('all',this)">Todos</button>
+      <button class="fbtn" onclick="filterDL('Simulado',this)">Simulados</button>
+      <button class="fbtn" onclick="filterDL('Recesso',this)">Recessos</button>
+      <button class="fbtn" onclick="filterDL('Início',this)">Inícios</button>
+      <button class="fbtn" onclick="filterDL('Feriado',this)">Feriados</button>
+      <button class="fbtn" onclick="filterDL('Plantão',this)">Plantões</button>
+      <button class="fbtn" onclick="filterDL('Personalizado',this)">Meus Prazos</button>
+    </div>
+
+    <div class="dl-grid" id="dlGrid"></div>
+  </div>
+</div>
+
+<!-- ══ ADD PRAZO MODAL ══ -->
+<div id="addModal" class="modal-backdrop" onclick="closeAddModal(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-hdr">
+      <span class="modal-ttl">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Novo Prazo
+      </span>
+      <button class="modal-close" onclick="closeAddModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <label class="modal-lbl">Título do prazo</label>
+      <input id="mdTitle" class="modal-inp" type="text" placeholder="Ex: Entrega de redação, Prova de BIO...">
+      <label class="modal-lbl" style="margin-top:12px;">Data</label>
+      <input id="mdDate" class="modal-inp" type="date">
+      <label class="modal-lbl" style="margin-top:12px;">Categoria</label>
+      <select id="mdCat" class="modal-inp">
+        <option value="Personalizado">📌 Personalizado</option>
+        <option value="Simulado">📝 Simulado</option>
+        <option value="Início">🚀 Início</option>
+        <option value="Feriado">🎉 Feriado</option>
+        <option value="Recesso">🌴 Recesso</option>
+        <option value="Plantão">🩺 Plantão</option>
+      </select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeAddModal()">Cancelar</button>
+      <button class="btn btn-blue" onclick="saveNewPrazo()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><polyline points="20 6 9 17 4 12"/></svg>
+        Salvar Prazo
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ TAB 4: PLANOS ══════════ -->
+<div id="tab-planos" class="tab">
+  <div class="page">
+    <div style="margin-bottom:28px;">
+      <div style="font-family:'Fraunces',serif;font-size:2rem;font-weight:700;color:var(--text);line-height:1.1;">Planos de Estudo</div>
+      <div style="font-size:.85rem;color:var(--text-muted);margin-top:5px;">Seu horário completo de aulas e plantões</div>
+    </div>
+    <div class="card">
+      <div class="card-hdr" style="font-size:.82rem;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        Horário de Aulas — Curso MED
+      </div>
+      <div class="tbl-wrap" id="tblAulas"></div>
+    </div>
+    <div class="card">
+      <div class="card-hdr" style="font-size:.82rem;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        Horário de Plantões
+      </div>
+      <div class="tbl-wrap" id="tblPlantao"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ TAB 5: PROGRESSO ══════════ -->
+<div id="tab-progresso" class="tab">
+  <div class="page">
+
+    <div style="margin-bottom:24px;">
+      <div style="font-family:'Fraunces',serif;font-size:2rem;font-weight:700;color:var(--text);">Progresso</div>
+      <div style="font-size:.85rem;color:var(--text-muted);margin-top:5px;">Acompanhe sua evolução ao longo do ano</div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-n" id="stToday">—</div><div class="stat-l">Hoje</div></div>
+      <div class="stat-card"><div class="stat-n" id="stWeek">—</div><div class="stat-l">Semana</div></div>
+      <div class="stat-card"><div class="stat-n" id="stStreak">—</div><div class="stat-l">Sequência</div></div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card chart-full">
+        <div class="chart-ttl">📊 Horas Estudadas — Últimos 7 Dias</div>
+        <div class="chart-h"><canvas id="cBar"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-ttl">✅ Tarefas Concluídas Hoje</div>
+        <div class="chart-h"><canvas id="cDonut"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-ttl">🎯 Metas de 4h — Semana</div>
+        <div class="goals-cnt">
+          <div class="g-num" id="goalsN">0</div>
+          <div class="g-lbl">metas de 4h atingidas</div>
+          <div class="g-sub" id="goalsW">nesta semana (7 dias)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Yearly chart -->
+    <div class="chart-card" style="margin-bottom:14px;">
+      <div class="chart-ttl">📅 Progresso Anual 2026 — Horas e Metas por Mês</div>
+      <div class="chart-h" style="height:240px;"><canvas id="cYear"></canvas></div>
+    </div>
+
+    <!-- DB panel -->
+    <div class="card">
+      <div class="card-hdr">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+        Banco de Dados — Resumo Geral
+      </div>
+      <div id="dbSummary" class="db-stats-grid"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid var(--border);">
+        <button class="btn btn-blue" onclick="dbExport()" style="font-size:.78rem;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Exportar DB (.json)
+        </button>
+        <label class="btn btn-ghost" style="font-size:.78rem;cursor:pointer;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Importar DB
+          <input type="file" accept=".json" onchange="dbImport(event)" style="display:none;">
+        </label>
+        <button class="btn btn-ghost" onclick="if(confirm('Limpar TODOS os dados de progresso?')){localStorage.removeItem(DB_KEY);buildCharts();}" style="font-size:.78rem;color:#DC2626;border-color:#FCA5A5;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+          Limpar DB
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+</main>
+
+<script>
+// ═════════════════════════════════════════
+// DATA
+// ═════════════════════════════════════════
+
+const GOAL = 14400; // 240 min = 4h in seconds
+const DAYS_PT = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const MONTHS_PT = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+// ── Class Schedule ──
+const AULAS = [
+  { t:'8h00–8h45',  seg:'CTI - Texto',           ter:'Magno - MAT',          qua:'Sílvio - FIS',         qui:'Andreia - ART',           sex:'Gui Campos - HIS',   sab:'—', dom:'—' },
+  { t:'8h45–9h30',  seg:'Albine - GEO',           ter:'Magno - MAT',          qua:'Henrique - BIO',       qui:'Evandney - QUI',          sex:'Pablo - LIT',        sab:'—', dom:'—' },
+  { t:'9h30–9h45',  seg:'INTERVALO',              ter:'INTERVALO',            qua:'INTERVALO',            qui:'INTERVALO',               sex:'INTERVALO',          sab:'—', dom:'—', brk:true },
+  { t:'9h45–10h30', seg:'Lucas - ING',            ter:'Sormany - SOC',        qua:'Sílvio - FIS',         qui:'Evandney - QUI',          sex:'Formiga - BIO',      sab:'—', dom:'CTI - Sílvio (FIS)' },
+  { t:'10h30–11h15',seg:'Albine - GEO',           ter:'Hátila - HIS',         qua:'Henrique - BIO',       qui:'Léo - BIO',               sex:'Pablo - TEX',        sab:'—', dom:'CTI - Sílvio (FIS)' },
+  { t:'11h15–11h30',seg:'INTERVALO',              ter:'INTERVALO',            qua:'INTERVALO',            qui:'INTERVALO',               sex:'INTERVALO',          sab:'—', dom:'—', brk:true },
+  { t:'11h30–12h15',seg:'Albine - GEO',           ter:'Magno - MAT',          qua:'CTI - Henrique (BIO)', qui:'Léo - BIO',               sex:'Bruno - MAT',        sab:'—', dom:'Redação' },
+  { t:'12h15–13h00',seg:'Rebeca - RED',           ter:'Hátila - HIS',         qua:'CTI - Henrique (BIO)', qui:'S. Revisional',           sex:'Bruno - MAT',        sab:'—', dom:'Redação' },
+  { t:'13h00–13h40',seg:'—',                      ter:'S. Revisional',        qua:'—',                    qui:'Evandney - QUI',          sex:'Bruno - MAT',        sab:'—', dom:'Redação' },
+  { t:'13h40–14h20',seg:'ALMOÇO',                 ter:'ALMOÇO',               qua:'ALMOÇO',               qui:'ALMOÇO',                  sex:'ALMOÇO',             sab:'—', dom:'—', brk:true },
+  { t:'14h20–15h05',seg:'Bruno - FIS',            ter:'CTI - Magno (MAT)',    qua:'Wesley - FIS',         qui:'AP Temático QUI/BIO',     sex:'AOL',                sab:'—', dom:'—' },
+  { t:'15h05–15h50',seg:'Bruno - FIS',            ter:'CTI - Magno (MAT)',    qua:'Sônia - GRA',          qui:'AP Temático QUI/BIO',     sex:'CTI - Magno (MAT)',  sab:'—', dom:'—' },
+  { t:'15h50–16h05',seg:'INTERVALO',              ter:'INTERVALO',            qua:'INTERVALO',            qui:'INTERVALO',               sex:'INTERVALO',          sab:'—', dom:'—', brk:true },
+  { t:'16h05–16h50',seg:'Covinha - FIL',          ter:'CTI - Bruno (FIS)',    qua:'Sílvio - FIS',         qui:'CTI - Wesley (FIS)',       sex:'CTI - Bruno (MAT)',  sab:'—', dom:'—' },
+  { t:'16h50–17h35',seg:'Leandro - QUI',          ter:'CTI - Bruno (FIS)',    qua:'Henrique - BIO',       qui:'CTI - Wesley (FIS)',       sex:'CTI - Bruno (MAT)',  sab:'—', dom:'—' },
+  { t:'17h35–17h45',seg:'INTERVALO',              ter:'INTERVALO',            qua:'INTERVALO',            qui:'INTERVALO',               sex:'INTERVALO',          sab:'—', dom:'—', brk:true },
+  { t:'17h45–18h30',seg:'Leandro - QUI',          ter:'CTI - Leandro (QUI)',  qua:'Macedo - ATUA',        qui:'CTI - Evandney (QUI)',     sex:'CTI - Formiga (BIO)',sab:'—', dom:'—' },
+  { t:'18h30–19h15',seg:'—',                      ter:'CTI - Albine (GEO)',   qua:'—',                    qui:'CTI - Evandney (QUI)',     sex:'CTI - Léo (BIO)',    sab:'—', dom:'—' },
+  { t:'19h15–19h50',seg:'—',                      ter:'CTI - Albine (GEO)',   qua:'—',                    qui:'CTI - Henrique (BIO)',     sex:'CTI - Gui (HIS)',    sab:'—', dom:'—' },
+  { t:'20h00–20h45',seg:'—',                      ter:'CTI - Filo./Soc.',     qua:'—',                    qui:'CTI - Hátila (HIS)',       sex:'—',                  sab:'—', dom:'—' },
+];
+
+const PLANTOES = [
+  { t:'13h00–13h40',  seg:'—',                       ter:'—',             qua:'Albine - GEO',              qui:'—', sex:'—' },
+  { t:'14h20–15h05',  seg:'Bruno - QUI',             ter:'Marcelo - MAT', qua:'Bruno - FIS/QUI/MAT',       qui:'—', sex:'—' },
+  { t:'15h05–15h50',  seg:'Bruno - QUI',             ter:'Marcelo - MAT', qua:'Bruno - FIS/QUI/MAT',       qui:'—', sex:'—' },
+  { t:'16h05–16h50',  seg:'Bruno - QUI',             ter:'Fabrício - BIO',qua:'Pablo-LING/Marcelo-MAT/Bruno-FIS/QUI/MAT', qui:'—', sex:'—' },
+  { t:'16h50–17h35',  seg:'Bruno-QUI/Fabrício-BIO',  ter:'Marcelo - MAT', qua:'Bruno - FIS/QUI/MAT',       qui:'—', sex:'—' },
+  { t:'17h45–18h30',  seg:'Marcelo - MAT',           ter:'—',             qua:'Bruno - QUI',               qui:'—', sex:'—' },
+  { t:'18h30–19h15',  seg:'Marcelo - MAT',           ter:'—',             qua:'Bruno - QUI',               qui:'—', sex:'—' },
+];
+
+// ── Calendar Events ──
+const EVENTS = [
+  {d:'2026-01-05',title:'Início do Ano Letivo',type:'inicio'},
+  {d:'2026-02-02',title:'Início do Volume 1',type:'inicio'},
+  {d:'2026-02-16',title:'Carnaval',type:'feriado'},{d:'2026-02-17',title:'Carnaval',type:'feriado'},{d:'2026-02-18',title:'Carnaval',type:'feriado'},
+  {d:'2026-03-22',title:'Início do Volume 2',type:'inicio'},
+  {d:'2026-03-28',title:'Simulado ENEM – 2º Dia',type:'simulado'},
+  {d:'2026-04-04',title:'Recesso',type:'recesso'},
+  {d:'2026-04-11',title:'Simulado UNB – 2º Dia',type:'simulado'},
+  {d:'2026-04-18',title:'Simulado UNB – 1º Dia',type:'simulado'},
+  {d:'2026-04-19',title:'Paixão de Cristo',type:'feriado'},{d:'2026-04-20',title:'Paixão de Cristo',type:'feriado'},{d:'2026-04-21',title:'Paixão de Cristo',type:'feriado'},
+  {d:'2026-04-25',title:'Simulado ENEM – 2º Dia',type:'simulado'},
+  {d:'2026-05-01',title:'Dia do Trabalhador',type:'feriado'},
+  {d:'2026-05-02',title:'Recesso',type:'recesso'},
+  {d:'2026-05-16',title:'Simulado ENEM – 1º Dia',type:'simulado'},
+  {d:'2026-05-23',title:'Simulado ENEM – 2º Dia',type:'simulado'},
+  {d:'2026-05-30',title:'Simulado UNB – 1º Dia',type:'simulado'},
+  {d:'2026-06-06',title:'Recesso',type:'recesso'},
+  {d:'2026-06-13',title:'Simulado UNB – 2º Dia',type:'simulado'},
+  {d:'2026-06-20',title:'Simulado ENEM – 1º Dia',type:'simulado'},
+  {d:'2026-06-21',title:'Início do Volume 4',type:'inicio'},
+  ...[21,22,23,24,25,26,27].map(d=>({d:`2026-06-${String(d).padStart(2,'0')}`,title:'Festa Junina',type:'feriado'})),
+  {d:'2026-06-27',title:'Simulado ENEM – 2º Dia',type:'simulado'},
+  ...[28,29,30].map(d=>({d:`2026-06-${d}`,title:'Recesso',type:'recesso'})),
+  ...Array.from({length:26},(_,i)=>({d:`2026-07-${String(i+1).padStart(2,'0')}`,title:'Recesso de Julho',type:'recesso'})),
+  {d:'2026-08-01',title:'Simulado UNB – 1º Dia',type:'simulado'},
+  {d:'2026-08-02',title:'Início do Volume 5',type:'inicio'},
+  {d:'2026-08-08',title:'Simulado ENEM – 1º Dia',type:'simulado'},
+  {d:'2026-08-15',title:'Simulado UNB – 2º Dia',type:'simulado'},
+  {d:'2026-08-22',title:'Simulado ENEM – 2º Dia',type:'simulado'},
+  {d:'2026-09-19',title:'Simulado ENEM – 1º Dia',type:'simulado'},
+  {d:'2026-09-26',title:'Simulado ENEM – 2º Dia',type:'simulado'},
+  ...[27,28,29,30].map(d=>({d:`2026-09-${d}`,title:'Simulado FUVEST',type:'simulado'})),
+  {d:'2026-10-03',title:'Simulado ENEM – 1º Dia',type:'simulado'},
+  {d:'2026-10-10',title:'Simulado ENEM – 2º Dia',type:'simulado'},
+  {d:'2026-10-12',title:'Nossa Senhora Aparecida',type:'feriado'},
+  ...Array.from({length:7},(_,i)=>({d:`2026-10-${String(18+i).padStart(2,'0')}`,title:'Recesso de Outubro',type:'recesso'})),
+  {d:'2026-10-25',title:'Início da Revisão Final',type:'inicio'},
+  {d:'2026-11-02',title:'Finados',type:'feriado'},
+  {d:'2026-11-15',title:'Proclamação da República',type:'feriado'},
+  {d:'2026-11-20',title:'Dia da Consciência Negra',type:'feriado'},
+  ...Array.from({length:7},(_,i)=>({d:`2026-12-${String(6+i).padStart(2,'0')}`,title:'Plantão VEST',type:'plantao'})),
+  {d:'2026-12-25',title:'Natal',type:'feriado'},
+];
+
+// ── Deadlines ──
+const DEADLINES = [
+  {title:'Simulado ENEM – 2º Dia',date:'2026-03-28',cat:'Simulado'},
+  {title:'Recesso',date:'2026-04-04',cat:'Recesso'},
+  {title:'Simulado UNB – 2º Dia',date:'2026-04-11',cat:'Simulado'},
+  {title:'Simulado UNB – 1º Dia',date:'2026-04-18',cat:'Simulado'},
+  {title:'Paixão de Cristo',date:'2026-04-19',cat:'Feriado'},
+  {title:'Simulado ENEM – 2º Dia',date:'2026-04-25',cat:'Simulado'},
+  {title:'Dia do Trabalhador',date:'2026-05-01',cat:'Feriado'},
+  {title:'Recesso',date:'2026-05-02',cat:'Recesso'},
+  {title:'Simulado ENEM – 1º Dia',date:'2026-05-16',cat:'Simulado'},
+  {title:'Simulado ENEM – 2º Dia',date:'2026-05-23',cat:'Simulado'},
+  {title:'Simulado UNB – 1º Dia',date:'2026-05-30',cat:'Simulado'},
+  {title:'Recesso',date:'2026-06-06',cat:'Recesso'},
+  {title:'Simulado UNB – 2º Dia',date:'2026-06-13',cat:'Simulado'},
+  {title:'Simulado ENEM – 1º Dia',date:'2026-06-20',cat:'Simulado'},
+  {title:'Início do Volume 4',date:'2026-06-21',cat:'Início'},
+  {title:'Simulado ENEM – 2º Dia',date:'2026-06-27',cat:'Simulado'},
+  {title:'Início do Recesso de Julho',date:'2026-06-28',cat:'Recesso'},
+  {title:'Fim do Recesso de Julho',date:'2026-07-26',cat:'Recesso'},
+  {title:'Simulado UNB – 1º Dia',date:'2026-08-01',cat:'Simulado'},
+  {title:'Início do Volume 5',date:'2026-08-02',cat:'Início'},
+  {title:'Simulado ENEM – 1º Dia',date:'2026-08-08',cat:'Simulado'},
+  {title:'Simulado UNB – 2º Dia',date:'2026-08-15',cat:'Simulado'},
+  {title:'Simulado ENEM – 2º Dia',date:'2026-08-22',cat:'Simulado'},
+  {title:'Simulado ENEM – 1º Dia',date:'2026-09-19',cat:'Simulado'},
+  {title:'Simulado ENEM – 2º Dia',date:'2026-09-26',cat:'Simulado'},
+  {title:'Simulado FUVEST (4 dias)',date:'2026-09-27',cat:'Simulado'},
+  {title:'Simulado ENEM – 1º Dia',date:'2026-10-03',cat:'Simulado'},
+  {title:'Simulado ENEM – 2º Dia',date:'2026-10-10',cat:'Simulado'},
+  {title:'Nossa Senhora Aparecida',date:'2026-10-12',cat:'Feriado'},
+  {title:'Recesso de Outubro',date:'2026-10-18',cat:'Recesso'},
+  {title:'Início da Revisão Final',date:'2026-10-25',cat:'Início'},
+  {title:'Finados',date:'2026-11-02',cat:'Feriado'},
+  {title:'Proclamação da República',date:'2026-11-15',cat:'Feriado'},
+  {title:'Dia da Consciência Negra',date:'2026-11-20',cat:'Feriado'},
+  {title:'Plantão VEST',date:'2026-12-06',cat:'Plantão'},
+  {title:'Natal',date:'2026-12-25',cat:'Feriado'},
+];
+
+// ═════════════════════════════════════════
+// UTILS
+// ═════════════════════════════════════════
+
+function fmtSec(s){
+  const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),ss=s%60;
+  if(h>0) return `${h}:${pad(m)}:${pad(ss)}`;
+  return `${m}:${pad(ss)}`;
+}
+function fmtHrs(s){
+  const h=Math.floor(s/3600),m=Math.floor((s%3600)/60);
+  if(h===0)return m+'m';
+  if(m===0)return h+'h';
+  return `${h}h${m}m`;
+}
+function pad(n){return String(n).padStart(2,'0');}
+function todayStr(){
+  const d=new Date();
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+function daysLeft(ds){
+  const t=new Date(); t.setHours(0,0,0,0);
+  const x=new Date(ds+'T00:00:00');
+  return Math.round((x-t)/(86400000));
+}
+function fmtBR(ds){
+  const[y,m,d]=ds.split('-'); return `${d}/${m}/${y}`;
+}
+function getSubjClass(txt){
+  if(!txt||txt==='—')return '';
+  const u=txt.toUpperCase();
+  if(u.includes('BIO'))return 's-bio';
+  if(u.includes('QUI'))return 's-qui';
+  if(u.includes('FIS')||u.includes('FÍS'))return 's-fis';
+  if(u.includes('MAT'))return 's-mat';
+  if(u.includes('GEO'))return 's-geo';
+  if(u.includes('HIS'))return 's-his';
+  if(u.includes('LIT'))return 's-lit';
+  if(u.includes('TEX')||u.includes('LING'))return 's-ling';
+  if(u.includes('RED'))return 's-red';
+  if(u.includes('ING'))return 's-ing';
+  if(u.includes('SOC'))return 's-soc';
+  if(u.includes('FIL'))return 's-fil';
+  if(u.includes('ART'))return 's-art';
+  if(u.includes('CTI'))return 's-cti';
+  if(u.includes('AOL'))return 's-aol';
+  if(u.includes('ATUA'))return 's-atua';
+  if(u.includes('REVISIONAL')||u.includes('REVIS'))return 's-rev';
+  if(u.includes('AP '))return 's-ap';
+  return '';
+}
+
+// ═════════════════════════════════════════
+// TABS
+// ═════════════════════════════════════════
+
+function goTab(name){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  document.querySelector(`[data-tab="${name}"]`).classList.add('active');
+  if(name==='progresso') setTimeout(buildCharts,60);
+  if(name==='planos') buildTables();
+}
+
+// ═════════════════════════════════════════
+// TIMER
+// ═════════════════════════════════════════
+
+let tmrInterval=null, tmrOn=false, elapsed=0, bonus=0;
+
+function loadTimer(){
+  const sd=localStorage.getItem('am_date');
+  const td=todayStr();
+  if(sd===td){
+    elapsed=parseInt(localStorage.getItem('am_elapsed')||0);
+    bonus=parseInt(localStorage.getItem('am_bonus')||0);
+  } else {
+    if(sd){
+      const log=JSON.parse(localStorage.getItem('am_log')||'{}');
+      log[sd]=parseInt(localStorage.getItem('am_elapsed')||0);
+      const keys=Object.keys(log).sort().slice(-60);
+      const tr={};keys.forEach(k=>tr[k]=log[k]);
+      localStorage.setItem('am_log',JSON.stringify(tr));
+    }
+    elapsed=0; bonus=0;
+    localStorage.setItem('am_date',td);
+    localStorage.setItem('am_elapsed','0');
+    localStorage.setItem('am_bonus','0');
+  }
+  renderTimer();
+}
+
+function saveTimer(){
+  localStorage.setItem('am_elapsed',elapsed);
+  localStorage.setItem('am_bonus',bonus);
+  localStorage.setItem('am_date',todayStr());
+  dbRecordStudy(elapsed);
+}
+
+function tick(){
+  elapsed++;
+  if(elapsed>GOAL) bonus=elapsed-GOAL;
+  renderTimer();
+  saveTimer();
+}
+
+function renderTimer(){
+  const rem=Math.max(0,GOAL-elapsed);
+  const isBonus=elapsed>=GOAL;
+  const disp=document.getElementById('timerDisp');
+  const fill=document.getElementById('progFill');
+  const lbl=document.getElementById('timerLbl');
+  const ce=document.getElementById('chipElapsed');
+  const cb=document.getElementById('chipBonus');
+  if(isBonus){
+    disp.textContent='+'+fmtSec(bonus);
+    disp.className='timer-display mode-bonus';
+    lbl.textContent='🎉 META BATIDA! TEMPO BÔNUS';
+    fill.style.width='100%';
+    fill.className='prog-fill bonus-mode';
+  } else {
+    disp.textContent=fmtSec(rem);
+    disp.className='timer-display';
+    lbl.textContent='META DIÁRIA — 4 HORAS';
+    fill.style.width=Math.min(100,elapsed/GOAL*100)+'%';
+    fill.className='prog-fill';
+  }
+  if(ce) ce.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Estudado: ${fmtSec(elapsed)}`;
+  if(cb) cb.textContent=fmtSec(bonus);
+}
+
+function timerToggle(){
+  if(tmrOn){
+    clearInterval(tmrInterval);tmrOn=false;
+    document.getElementById('playTxt').textContent='Continuar';
+    document.getElementById('playIcon').innerHTML='<polygon points="5 3 19 12 5 21 5 3"/>';
+  } else {
+    tmrInterval=setInterval(tick,1000);tmrOn=true;
+    document.getElementById('playTxt').textContent='Pausar';
+    document.getElementById('playIcon').innerHTML='<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+  }
+}
+
+function timerReset(){
+  if(!confirm('Resetar o cronômetro de hoje?'))return;
+  clearInterval(tmrInterval);tmrOn=false;
+  elapsed=0;bonus=0;
+  saveTimer();renderTimer();
+  document.getElementById('playTxt').textContent='Iniciar';
+  document.getElementById('playIcon').innerHTML='<polygon points="5 3 19 12 5 21 5 3"/>';
+}
+
+// ═════════════════════════════════════════
+// TODAY SCHEDULE
+// ═════════════════════════════════════════
+
+const DKEY=['dom','seg','ter','qua','qui','sex','sab'];
+
+function buildTodaySchedule(){
+  const idx=new Date().getDay();
+  const key=DKEY[idx];
+  document.getElementById('todayName').textContent=DAYS_PT[idx];
+  const list=document.getElementById('schedList');
+  const rows=AULAS.filter(r=>r[key]&&r[key]!=='—');
+  if(rows.length===0){
+    list.innerHTML=`<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/><path d="M12 6v6l4 2"/></svg><p>Sem aulas hoje — boa revisão livre! 🎉</p></div>`;
+    return;
+  }
+  list.innerHTML=rows.map(r=>{
+    const cell=r[key];
+    if(r.brk){
+      return `<div class="sched-row is-break"><span class="sched-time">${r.t}</span><span class="sched-info"><span class="sched-teacher">${cell}</span></span></div>`;
+    }
+    const parts=cell.split('-');
+    const teacher=parts[0]?.trim()||cell;
+    const subjRaw=parts.slice(1).join('-').trim();
+    const sc=getSubjClass(cell);
+    const badge=subjRaw?`<span class="sched-subj ${sc}">${subjRaw}</span>`:'';
+    return `<div class="sched-row"><span class="sched-time">${r.t}</span><div class="sched-info"><span class="sched-teacher">${teacher}</span></div>${badge}</div>`;
+  }).join('');
+}
+
+// ═════════════════════════════════════════
+// CHECKLIST
+// ═════════════════════════════════════════
+
+const DEFAULT_TASKS = [
+  { text:'Assistir todas as aulas do dia', fixed:true },
+  { text:'Revisar matéria do dia (30 min)', fixed:true },
+  { text:'Fazer exercícios (1h)', fixed:true },
+  { text:'Revisar flashcards', fixed:true },
+  { text:'Assistir CTI (se aplicável)', fixed:true },
+];
+
+function initCK(){
+  const stored = localStorage.getItem('am_ck');
+  if(stored) return; // already seeded
+  const seed = DEFAULT_TASKS.map(t=>({text:t.text, done:false, fixed:true}));
+  localStorage.setItem('am_ck', JSON.stringify(seed));
+}
+
+function loadCK(){return JSON.parse(localStorage.getItem('am_ck')||'[]');}
+function saveCK(a){localStorage.setItem('am_ck',JSON.stringify(a));}
+
+const CHECKSVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+const DELSVG   = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+
+function buildCK(){
+  const items = loadCK();
+  const el = document.getElementById('ckList');
+  const done = items.filter(x=>x.done).length;
+  const total = items.length;
+
+  // Progress bar above list
+  const pct = total > 0 ? Math.round(done/total*100) : 0;
+  const progressBar = `
+    <div style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:.7rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;">${done} de ${total} concluídas</span>
+        <span style="font-size:.75rem;font-weight:900;color:var(--primary);">${pct}%</span>
+      </div>
+      <div style="background:var(--card);border-radius:10px;height:6px;overflow:hidden;">
+        <div style="height:100%;border-radius:10px;width:${pct}%;background:linear-gradient(90deg,var(--success-dark),#4CAF50);transition:width .4s ease;"></div>
+      </div>
+    </div>`;
+
+  if(!items.length){
+    el.innerHTML = progressBar + `<div class="empty" style="padding:12px 0"><p>Nenhuma tarefa ainda. Adicione abaixo 📝</p></div>`;
+    return;
+  }
+
+  el.innerHTML = progressBar + items.map((x,i)=>`
+    <div class="ck-item ${x.done?'done':''}" onclick="toggleCK(${i})" style="user-select:none;">
+      <div class="ck-box">${CHECKSVG}</div>
+      <span class="ck-txt">${x.text}${x.fixed?'<span style="font-size:.58rem;font-weight:800;color:var(--text-muted);margin-left:6px;letter-spacing:.3px;text-transform:uppercase;">PADRÃO</span>':''}</span>
+      ${!x.fixed
+        ? `<button class="ck-del" onclick="event.stopPropagation();delCK(${i})" title="Remover">${DELSVG}</button>`
+        : `<button class="ck-del" onclick="event.stopPropagation();" title="Tarefa padrão" style="opacity:.25;cursor:default;">${DELSVG}</button>`
+      }
+    </div>`).join('');
+}
+
+function toggleCK(i){
+  const a=loadCK();
+  a[i].done=!a[i].done;
+  saveCK(a);
+  buildCK();
+  dbRecordChecklist();
+}
+function delCK(i){
+  const a=loadCK();
+  if(a[i].fixed)return; // protect defaults
+  a.splice(i,1);
+  saveCK(a);
+  buildCK();
+}
+function addTask(){
+  const inp=document.getElementById('taskInp');
+  const txt=inp.value.trim();
+  if(!txt)return;
+  const a=loadCK();
+  a.push({text:txt,done:false,fixed:false});
+  saveCK(a);
+  inp.value='';
+  buildCK();
+}
+
+// ═════════════════════════════════════════
+// CALENDAR
+// ═════════════════════════════════════════
+
+let calY=new Date().getFullYear(),calM=new Date().getMonth();
+
+const EV_STYLE={
+  simulado:{bg:'#FFF3E0',c:'#BF360C',tag:'SIM'},
+  recesso:{bg:'#E8F5E9',c:'#1B5E20',tag:'REC'},
+  feriado:{bg:'#FCE4EC',c:'#880E4F',tag:'FER'},
+  inicio:{bg:'#E3F2FD',c:'#0D47A1',tag:'INI'},
+  plantao:{bg:'#F3E5F5',c:'#4A148C',tag:'PLN'},
+};
+
+function eventsOn(ds){return EVENTS.filter(e=>e.d===ds);}
+
+let mpY=calY; // year used inside month picker
+
+function buildCalendar(){
+  // Update title text node
+  const titleText=document.getElementById('calTitleText');
+  if(titleText) titleText.textContent=`${MONTHS_PT[calM]} ${calY}`;
+
+  const grid=document.getElementById('calGrid');
+  grid.style.opacity='0';
+
+  setTimeout(()=>{
+    const today=new Date();
+    const first=new Date(calY,calM,1).getDay();
+    const dim=new Date(calY,calM+1,0).getDate();
+    let html='';
+    for(let i=0;i<first;i++) html+=`<div class="cal-big-day empty"></div>`;
+    for(let d=1;d<=dim;d++){
+      const ds=`${calY}-${pad(calM+1)}-${pad(d)}`;
+      const isT=today.getFullYear()===calY&&today.getMonth()===calM&&today.getDate()===d;
+      const evs=eventsOn(ds);
+      const types=[...new Set(evs.map(e=>e.type))];
+      const dots=types.slice(0,3).map(tp=>{
+        const s=EV_STYLE[tp]||EV_STYLE.inicio;
+        return `<div class="cal-big-evdot" style="background:${s.bg};color:${s.c};border:1px solid ${s.c}33;">${s.tag}</div>`;
+      }).join('');
+      html+=`<div class="cal-big-day${isT?' cal-today':''}" onclick="showEvs('${ds}')">
+        <div class="cal-big-dn">${d}</div>
+        <div class="cal-big-dots">${dots}</div>
+      </div>`;
+    }
+    grid.innerHTML=html;
+    grid.style.opacity='1';
+  },140);
+
+  // Event count
+  const mKey=`${calY}-${pad(calM+1)}`;
+  const evCnt=[...new Set(EVENTS.filter(e=>e.d.startsWith(mKey)).map(e=>e.title))].length;
+  const evEl=document.getElementById('calMonthEvCount');
+  if(evEl) evEl.textContent=evCnt>0?`📅 ${evCnt} evento${evCnt>1?'s':''} neste mês`:'Sem eventos neste mês';
+
+  // Reset panel
+  const evBox=document.getElementById('evBox');
+  if(evBox) evBox.innerHTML=`<h4>Clique em um dia para ver os eventos 📅</h4>`;
+}
+
+function showEvs(ds){
+  const evs=eventsOn(ds);
+  const box=document.getElementById('evBox');
+  const[y,m,d]=ds.split('-');
+  if(!evs.length){box.innerHTML=`<h4>📅 ${d}/${m}/${y} — Sem eventos</h4>`;return;}
+  const lbl={simulado:'Simulado',recesso:'Recesso',feriado:'Feriado',inicio:'Início',plantao:'Plantão'};
+  const seen=new Set();
+  const unique=evs.filter(e=>{if(seen.has(e.title))return false;seen.add(e.title);return true;});
+  box.innerHTML=`<h4>📅 ${d}/${m}/${y}</h4>`+unique.map(e=>`
+    <div class="ev-row">
+      <span class="ev-badge b-${e.type}">${lbl[e.type]||e.type}</span>
+      <span class="ev-title">${e.title}</span>
+    </div>`).join('');
+}
+
+function calMove(dir){
+  calM+=dir;
+  if(calM>11){calM=0;calY++;}
+  if(calM<0){calM=11;calY--;}
+  buildCalendar();
+}
+
+function goToday(){
+  const now=new Date();
+  calY=now.getFullYear(); calM=now.getMonth();
+  buildCalendar();
+  closeMonthPicker();
+}
+
+// ── Month Picker ──
+let pickerOpen=false;
+function toggleMonthPicker(){
+  pickerOpen=!pickerOpen;
+  const el=document.getElementById('monthPicker');
+  const chev=document.getElementById('calChevron');
+  if(pickerOpen){
+    mpY=calY;
+    renderMonthPicker();
+    el.style.display='block';
+    chev.style.transform='rotate(180deg)';
+    // close on outside click
+    setTimeout(()=>document.addEventListener('click',outsidePickerClick),0);
+  } else {
+    closeMonthPicker();
+  }
+}
+function closeMonthPicker(){
+  pickerOpen=false;
+  document.getElementById('monthPicker').style.display='none';
+  const chev=document.getElementById('calChevron');
+  if(chev) chev.style.transform='rotate(0deg)';
+  document.removeEventListener('click',outsidePickerClick);
+}
+function outsidePickerClick(e){
+  if(!document.getElementById('monthPicker').contains(e.target)&&
+     !document.getElementById('calTitle').contains(e.target)){
+    closeMonthPicker();
+  }
+}
+function mpYearMove(dir){
+  mpY+=dir;
+  renderMonthPicker();
+}
+function renderMonthPicker(){
+  document.getElementById('mpYear').textContent=mpY;
+  const box=document.getElementById('mpMonths');
+  box.innerHTML=MONTHS_PT.map((mn,i)=>{
+    const active=i===calM&&mpY===calY;
+    const hasEv=EVENTS.some(e=>e.d.startsWith(`${mpY}-${pad(i+1)}`));
+    return `<button onclick="pickMonth(${i})"
+      style="font-family:'Plus Jakarta Sans',sans-serif;font-size:.68rem;font-weight:${active?'900':'700'};
+      padding:6px 4px;border-radius:7px;border:${active?'2px solid var(--primary)':'1px solid var(--border)'};
+      background:${active?'var(--primary)':'var(--bg)'};color:${active?'#fff':'var(--text)'};
+      cursor:pointer;position:relative;transition:all .15s;">
+      ${mn.slice(0,3)}${hasEv?'<span style="position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;background:#F59E0B;"></span>':''}
+    </button>`;
+  }).join('');
+}
+function pickMonth(m){
+  calM=m; calY=mpY;
+  buildCalendar();
+  closeMonthPicker();
+}
+
+// ═════════════════════════════════════════
+// DEADLINES + SIMULADO CHECKLIST
+// ═════════════════════════════════════════
+
+const SIM_TASKS = [
+  { id:'inscricao',   label:'Inscrição confirmada' },
+  { id:'revisao',     label:'Revisão de conteúdo' },
+  { id:'material',    label:'Material preparado' },
+  { id:'descanso',    label:'Descanso na véspera' },
+  { id:'realizado',   label:'Simulado realizado ✅' },
+];
+
+// ── Custom deadlines ──
+function loadCustomDL(){ try{return JSON.parse(localStorage.getItem('am_custom_dl')||'[]');}catch(e){return[];} }
+function saveCustomDL(a){ localStorage.setItem('am_custom_dl',JSON.stringify(a)); }
+
+// ── Done state map ──
+function loadDoneMap(){ try{return JSON.parse(localStorage.getItem('am_dl_done')||'{}');}catch(e){return{};} }
+function saveDoneMap(m){ localStorage.setItem('am_dl_done',JSON.stringify(m)); }
+function dlDoneKey(date,title){ return date+'__'+title; }
+
+// ── Simulado sub-tasks ──
+function simKey(date){ return 'am_sim_'+date; }
+function loadSimCK(date){ try{return JSON.parse(localStorage.getItem(simKey(date))||'{}');}catch(e){return{};} }
+
+function toggleSimTask(date,taskId){
+  const s=loadSimCK(date);
+  s[taskId]=!s[taskId];
+  localStorage.setItem(simKey(date),JSON.stringify(s));
+  buildDL(_dlFilter);
+}
+
+function toggleDLDone(date,title){
+  const m=loadDoneMap();
+  const k=dlDoneKey(date,title);
+  m[k]=!m[k];
+  saveDoneMap(m);
+  buildDL(_dlFilter);
+}
+
+function deleteCustomDL(idx){
+  if(!confirm('Remover este prazo?'))return;
+  const a=loadCustomDL();
+  a.splice(idx,1);
+  saveCustomDL(a);
+  buildDL(_dlFilter);
+}
+
+function urgCls(days){
+  if(days<0)return 'past';
+  if(days<=3)return 'urg';
+  if(days<=14)return 'soon';
+  return 'upcoming';
+}
+
+let _dlFilter='all';
+
+function buildDL(filter='all'){
+  _dlFilter=filter;
+  const grid=document.getElementById('dlGrid');
+  const doneMap=loadDoneMap();
+  const custom=loadCustomDL();
+
+  let all=[
+    ...DEADLINES.map(d=>({...d,custom:false})),
+    ...custom.map((d,i)=>({...d,custom:true,customIdx:i}))
+  ];
+  all=all.map(d=>({...d,days:daysLeft(d.date)}));
+  all.sort((a,b)=>a.days-b.days);
+  if(filter!=='all') all=all.filter(d=>d.cat===filter);
+  if(!all.length){
+    grid.innerHTML='<div class="empty" style="grid-column:1/-1"><p>Nenhum prazo nesta categoria.</p></div>';
+    return;
+  }
+
+  const catBadge={Simulado:'b-simulado',Recesso:'b-recesso',Feriado:'b-feriado','Início':'b-inicio','Plantão':'b-plantao',Personalizado:'b-custom'};
+
+  grid.innerHTML=all.map(x=>{
+    const ug=urgCls(x.days);
+    const dTxt=x.days<0?Math.abs(x.days):x.days===0?'0':x.days;
+    const dUnit=x.days<0?'dias atrás':x.days===0?'HOJE!':x.days===1?'dia':'dias';
+    const isSimulado=x.cat==='Simulado';
+    const isDone=!!doneMap[dlDoneKey(x.date,x.title)];
+
+    // Simulado checklist
+    let simBlock='';
+    if(isSimulado){
+      const ck=loadSimCK(x.date);
+      const doneCount=SIM_TASKS.filter(t=>ck[t.id]).length;
+      const pct=Math.round(doneCount/SIM_TASKS.length*100);
+      const allDone=doneCount===SIM_TASKS.length;
+      simBlock=`<div class="sim-ck-wrap ${allDone?'all-done':''}">
+        <div class="sim-ck-hdr">
+          <span class="sim-ck-ttl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> Checklist do Simulado</span>
+          <span class="sim-ck-pct">${doneCount}/${SIM_TASKS.length} — ${pct}%</span>
+        </div>
+        <div class="sim-prog-track"><div class="sim-prog-fill" style="width:${pct}%"></div></div>
+        <div class="sim-tasks">${SIM_TASKS.map(t=>{
+          const done=!!ck[t.id];
+          return '<label class="sim-task '+(done?'sim-done':'')+'" onclick="event.stopPropagation()"><input type="checkbox" '+(done?'checked':'')+' onchange="toggleSimTask(\''+x.date+'\',\''+t.id+'\')" style="display:none;"><div class="sim-box">'+(done?'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" width="10" height="10"><polyline points="20 6 9 17 4 12"/></svg>':'')+'</div><span class="sim-task-lbl">'+t.label+'</span></label>';
+        }).join('')}</div>
+        ${allDone?'<div class="sim-done-banner">🎉 Tudo pronto para o simulado!</div>':''}
+      </div>`;
+    }
+
+    // Mark-done + delete row
+    const safeTitle=x.title.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    const markRow=`<div class="dl-mark-row">
+      <button class="dl-mark-btn ${isDone?'marked':''}" onclick="toggleDLDone('${x.date}','${safeTitle}')">
+        ${isDone
+          ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><polyline points="20 6 9 17 4 12"/></svg> Concluído'
+          :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><circle cx="12" cy="12" r="10"/></svg> Marcar como concluído'}
+      </button>
+      ${x.custom?'<button class="dl-del-btn" onclick="deleteCustomDL('+x.customIdx+')" title="Remover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>':''}
+    </div>`;
+
+    const doneSvg=isDone?'<svg viewBox="0 0 24 24" fill="none" stroke="#2E7D32" stroke-width="2.5" width="14" height="14" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-right:4px;"><polyline points="20 6 9 17 4 12"/></svg>':'';
+    const customBadge=x.custom?'<span style="font-size:.55rem;font-weight:900;background:var(--primary-light);color:var(--primary);padding:2px 6px;border-radius:4px;margin-left:6px;letter-spacing:.3px;">MEU PRAZO</span>':'';
+
+    return '<div class="dl-card '+ug+(isSimulado?' sim-card':'')+(isDone?' is-done':'')+'">'+
+      '<div class="dl-top"><div class="dl-name" style="display:flex;align-items:center;flex-wrap:wrap;">'+doneSvg+x.title+customBadge+'</div>'+
+      '<div class="dl-counter"><div class="dl-num '+ug+'">'+dTxt+'</div><div class="dl-unit">'+dUnit+'</div></div></div>'+
+      '<div class="dl-date">📅 '+fmtBR(x.date)+'</div>'+
+      '<div class="dl-badge"><span class="ev-badge '+(catBadge[x.cat]||'b-inicio')+'">'+x.cat+'</span></div>'+
+      simBlock+markRow+'</div>';
+  }).join('');
+}
+
+function filterDL(f,btn){
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  buildDL(f);
+}
+
+// ── Modal ──
+function openAddModal(){
+  document.getElementById('addModal').classList.add('open');
+  const now=new Date();
+  document.getElementById('mdDate').value=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
+  document.getElementById('mdTitle').value='';
+  setTimeout(()=>document.getElementById('mdTitle').focus(),100);
+}
+function closeAddModal(e){
+  if(e&&e.target!==document.getElementById('addModal'))return;
+  document.getElementById('addModal').classList.remove('open');
+}
+function saveNewPrazo(){
+  const title=document.getElementById('mdTitle').value.trim();
+  const date=document.getElementById('mdDate').value;
+  const cat=document.getElementById('mdCat').value;
+  if(!title){document.getElementById('mdTitle').style.borderColor='#EF4444';document.getElementById('mdTitle').focus();return;}
+  if(!date){document.getElementById('mdDate').style.borderColor='#EF4444';document.getElementById('mdDate').focus();return;}
+  const a=loadCustomDL();
+  a.push({title,date,cat});
+  saveCustomDL(a);
+  document.getElementById('addModal').classList.remove('open');
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
+  document.querySelector('.fbtn').classList.add('active');
+  buildDL('all');
+}
+
+
+
+// ═════════════════════════════════════════
+// SCHEDULE TABLES
+// ═════════════════════════════════════════
+
+let tablesBuilt=false;
+function buildTables(){
+  if(tablesBuilt)return; tablesBuilt=true;
+  const aulasCols=[
+    {k:'seg',l:'Segunda'},{k:'ter',l:'Terça'},{k:'qua',l:'Quarta'},
+    {k:'qui',l:'Quinta'},{k:'sex',l:'Sexta'},{k:'sab',l:'Sábado'},{k:'dom',l:'Domingo'}
+  ];
+  const makeTbl=(rows,cols)=>`<table class="t">
+    <thead><tr><th>Horário</th>${cols.map(c=>`<th>${c.l}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(row=>`
+      <tr class="${row.brk?'bk':''}">
+        <td>${row.t}</td>
+        ${cols.map(c=>{
+          const v=row[c.k]||'—';
+          if(row.brk||v==='—')return`<td>${v}</td>`;
+          const sc=getSubjClass(v);
+          return`<td><span class="tcell ${sc}">${v}</span></td>`;
+        }).join('')}
+      </tr>`).join('')}
+    </tbody>
+  </table>`;
+  document.getElementById('tblAulas').innerHTML=makeTbl(AULAS,aulasCols);
+  const ptCols=[{k:'seg',l:'Segunda'},{k:'ter',l:'Terça'},{k:'qua',l:'Quarta'},{k:'qui',l:'Quinta'},{k:'sex',l:'Sexta'}];
+  document.getElementById('tblPlantao').innerHTML=makeTbl(PLANTOES,ptCols);
+}
+
+// ═════════════════════════════════════════
+// BANCO DE DADOS — PROGRESSO ANUAL
+// ═════════════════════════════════════════
+// Schema (localStorage key: 'am_db'):
+// {
+//   studyLog: { "YYYY-MM-DD": secondsStudied },   // every day studied
+//   checkLog: { "YYYY-MM-DD": { done: N, total: N } }, // checklist snapshot per day
+//   notes:    { "YYYY-MM-DD": "string" },          // future use
+//   meta:     { createdAt, lastUpdated, version }
+// }
+
+const DB_KEY = 'am_db';
+const DB_VERSION = 1;
+
+function dbLoad(){
+  try {
+    const raw = localStorage.getItem(DB_KEY);
+    if(raw) return JSON.parse(raw);
+  } catch(e){}
+  return { studyLog:{}, checkLog:{}, notes:{}, meta:{ createdAt: todayStr(), lastUpdated: todayStr(), version: DB_VERSION } };
+}
+
+function dbSave(db){
+  db.meta.lastUpdated = todayStr();
+  try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch(e){ console.warn('DB save failed',e); }
+}
+
+// Write today's study seconds into DB
+function dbRecordStudy(seconds){
+  const db = dbLoad();
+  db.studyLog[todayStr()] = seconds;
+  dbSave(db);
+}
+
+// Write today's checklist snapshot
+function dbRecordChecklist(){
+  const ck = loadCK();
+  const done = ck.filter(x=>x.done).length;
+  const db = dbLoad();
+  db.checkLog[todayStr()] = { done, total: ck.length };
+  dbSave(db);
+}
+
+// Read seconds for a given date
+function dbGetStudy(dateStr){
+  return dbLoad().studyLog[dateStr] || 0;
+}
+
+// Get all study data for a month (YYYY-MM)
+function dbMonthStudy(ym){
+  const db = dbLoad();
+  const result = {};
+  Object.entries(db.studyLog).forEach(([d,s])=>{
+    if(d.startsWith(ym)) result[d] = s;
+  });
+  return result;
+}
+
+// Get yearly summary: [{ month: "Jan", totalSec, daysStudied, goalsHit }]
+function dbYearlySummary(year){
+  const db = dbLoad();
+  return MONTHS_PT.map((mn,mi)=>{
+    const ym = `${year}-${pad(mi+1)}`;
+    let totalSec=0, daysStudied=0, goalsHit=0;
+    Object.entries(db.studyLog).forEach(([d,s])=>{
+      if(d.startsWith(ym)){
+        totalSec+=s;
+        if(s>0) daysStudied++;
+        if(s>=GOAL) goalsHit++;
+      }
+    });
+    return { month: mn.slice(0,3), totalSec, daysStudied, goalsHit };
+  });
+}
+
+// Export DB as JSON file
+function dbExport(){
+  const db = dbLoad();
+  const blob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `alice-med-db-${todayStr()}.json`;
+  a.click();
+}
+
+// Import DB from JSON file
+function dbImport(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if(data.studyLog && data.checkLog){
+        localStorage.setItem(DB_KEY, JSON.stringify(data));
+        alert('Banco de dados importado com sucesso! ✅');
+        if(document.getElementById('tab-progresso').classList.contains('active')) buildCharts();
+      } else { alert('Arquivo inválido.'); }
+    } catch(err){ alert('Erro ao ler arquivo.'); }
+  };
+  reader.readAsText(file);
+}
+
+// ─────────────────────────────────────────
+// TIMER — now writes to DB on every tick
+// ─────────────────────────────────────────
+
+function getLog(){
+  // Merge localStorage quick-log + DB for compatibility
+  const db = dbLoad();
+  const log = {...db.studyLog};
+  // also pull old am_log if exists
+  try { Object.assign(log, JSON.parse(localStorage.getItem('am_log')||'{}')); } catch(e){}
+  log[todayStr()] = elapsed;
+  return log;
+}
+
+function last7(){
+  const log = getLog();
+  const res = [];
+  for(let i=6;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const ds=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    res.push({lbl:i===0?'Hoje':DAYS_PT[d.getDay()].slice(0,3), sec:log[ds]||0});
+  }
+  return res;
+}
+
+function weekGoals(){
+  const log=getLog(); let n=0;
+  for(let i=6;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const ds=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    if((log[ds]||0)>=GOAL) n++;
+  }
+  return n;
+}
+
+// ─────────────────────────────────────────
+// CHARTS + PROGRESSO TAB
+// ─────────────────────────────────────────
+
+let cBarInst=null, cDonutInst=null, cYearInst=null, cMonthInst=null;
+
+function buildCharts(){
+  const d7=last7();
+  const log=getLog();
+
+  // ── Stats row ──
+  document.getElementById('stToday').textContent=fmtHrs(elapsed);
+  document.getElementById('stWeek').textContent=fmtHrs(d7.reduce((s,x)=>s+x.sec,0));
+  let streak=0;
+  for(let i=0;i<365;i++){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const ds=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    if((log[ds]||0)>0) streak++; else break;
+  }
+  document.getElementById('stStreak').textContent=streak+(streak>0?'🔥':'');
+  document.getElementById('goalsN').textContent=weekGoals();
+
+  // ── Bar: last 7 days ──
+  const bCtx=document.getElementById('cBar').getContext('2d');
+  if(cBarInst) cBarInst.destroy();
+  cBarInst=new Chart(bCtx,{
+    type:'bar',
+    data:{
+      labels:d7.map(x=>x.lbl),
+      datasets:[{
+        data:d7.map(x=>+(x.sec/3600).toFixed(2)),
+        backgroundColor:d7.map(x=>x.sec>=GOAL?'#2E5A9E':'#A8BFE6'),
+        borderRadius:7,borderSkipped:false,
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{
+        callbacks:{label:ctx=>` ${fmtHrs(d7[ctx.dataIndex].sec)}`},
+        titleFont:{family:'Plus Jakarta Sans'},bodyFont:{family:'Plus Jakarta Sans'}
+      }},
+      scales:{
+        y:{beginAtZero:true,max:Math.max(5,Math.ceil(Math.max(...d7.map(x=>x.sec/3600))+1)),
+          grid:{color:'#EEF2FA'},
+          ticks:{callback:v=>v+'h',font:{family:'Plus Jakarta Sans',size:11}}},
+        x:{grid:{display:false},ticks:{font:{family:'Plus Jakarta Sans',size:11}}}
+      }
+    }
+  });
+
+  // ── Donut: checklist ──
+  const ck=loadCK();
+  const done=ck.filter(x=>x.done).length;
+  const total=ck.length;
+  const dCtx=document.getElementById('cDonut').getContext('2d');
+  if(cDonutInst) cDonutInst.destroy();
+  cDonutInst=new Chart(dCtx,{
+    type:'doughnut',
+    data:{
+      labels:['Concluídas','Pendentes'],
+      datasets:[{data:total>0?[done,total-done]:[0,1],backgroundColor:['#2E7D32','#E0E7FF'],borderWidth:0,hoverOffset:4}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,cutout:'72%',
+      plugins:{
+        legend:{position:'bottom',labels:{font:{family:'Plus Jakarta Sans',size:11},padding:14}},
+        tooltip:{callbacks:{label:ctx=>` ${ctx.label}: ${ctx.raw}`},titleFont:{family:'Plus Jakarta Sans'},bodyFont:{family:'Plus Jakarta Sans'}}
+      }
+    },
+    plugins:[{id:'center',afterDraw(c){
+      const{ctx,chartArea:{width,height,left,top}}=c;
+      ctx.save();
+      const pct=total>0?Math.round(done/total*100):0;
+      ctx.font=`700 1.35rem Fraunces, serif`;
+      ctx.fillStyle='#2E5A9E';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(pct+'%',left+width/2,top+height/2);
+      ctx.restore();
+    }}]
+  });
+
+  // ── Yearly bar: horas por mês ──
+  const year = new Date().getFullYear();
+  const yearly = dbYearlySummary(year);
+  const yCtx=document.getElementById('cYear').getContext('2d');
+  if(cYearInst) cYearInst.destroy();
+  cYearInst=new Chart(yCtx,{
+    type:'bar',
+    data:{
+      labels:yearly.map(x=>x.month),
+      datasets:[
+        {label:'Horas estudadas',data:yearly.map(x=>+(x.totalSec/3600).toFixed(1)),backgroundColor:'#A8BFE6',borderRadius:5,borderSkipped:false,yAxisID:'y'},
+        {label:'Metas batidas',data:yearly.map(x=>x.goalsHit),backgroundColor:'#2E5A9E',borderRadius:5,borderSkipped:false,yAxisID:'y2'},
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{font:{family:'Plus Jakarta Sans',size:11}}},
+        tooltip:{titleFont:{family:'Plus Jakarta Sans'},bodyFont:{family:'Plus Jakarta Sans'}}},
+      scales:{
+        y:{beginAtZero:true,grid:{color:'#EEF2FA'},ticks:{callback:v=>v+'h',font:{family:'Plus Jakarta Sans',size:10}},title:{display:true,text:'Horas',font:{size:10}}},
+        y2:{beginAtZero:true,position:'right',grid:{drawOnChartArea:false},ticks:{font:{family:'Plus Jakarta Sans',size:10}},title:{display:true,text:'Metas',font:{size:10}}},
+        x:{grid:{display:false},ticks:{font:{family:'Plus Jakarta Sans',size:10}}}
+      }
+    }
+  });
+
+  // ── DB Summary stats ──
+  const db=dbLoad();
+  const allDays=Object.keys(db.studyLog);
+  const totalHrsAll=Object.values(db.studyLog).reduce((a,b)=>a+b,0);
+  const totalGoals=Object.values(db.studyLog).filter(s=>s>=GOAL).length;
+  const el=document.getElementById('dbSummary');
+  if(el){
+    el.innerHTML=`
+      <div class="db-stat"><span class="db-n">${allDays.length}</span><span class="db-l">dias registrados</span></div>
+      <div class="db-stat"><span class="db-n">${fmtHrs(totalHrsAll)}</span><span class="db-l">total estudado</span></div>
+      <div class="db-stat"><span class="db-n">${totalGoals}</span><span class="db-l">metas de 4h batidas</span></div>
+      <div class="db-stat"><span class="db-n">${db.meta.createdAt||'—'}</span><span class="db-l">início do registro</span></div>
+    `;
+  }
+}
+
+// ═════════════════════════════════════════
+// INIT
+// ═════════════════════════════════════════
+
+document.addEventListener('DOMContentLoaded',()=>{
+  // Header date
+  const now=new Date();
+  document.getElementById('hdrDate').textContent=now.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  // Hero subtitle
+  const heroSub=document.getElementById('heroDaySub');
+  if(heroSub) heroSub.textContent=DAYS_PT[now.getDay()+0]+' • Vamos estudar hoje?';
+  // Initialize
+  loadTimer();
+  buildTodaySchedule();
+  initCK();
+  buildCK();
+  buildCalendar();
+  buildDL();
+  buildTables(); // pre-render tables silently
+});
+</script>
+</body>
+</html>
